@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Infrastructure Réseau Cisco — TOGBE Enock E.</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080c14;
+    --surface: #0d1117;
+    --card: #111827;
+    --border: #1f2937;
+    --border2: #374151;
+    --blue: #1d6fa4;
+    --blue2: #2d9cdb;
+    --blue3: #56ccf2;
+    --green: #27ae60;
+    --green2: #2ecc71;
+    --red: #eb5757;
+    --yellow: #f2c94c;
+    --orange: #f2994a;
+    --text: #f9fafb;
+    --muted: #6b7280;
+    --muted2: #9ca3af;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'JetBrains Mono', monospace; background: var(--bg); color: var(--text); overflow-x: hidden; }
+
+  /* HEADER */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 40px;
+    display: flex; justify-content: space-between; align-items: center;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1rem; color: var(--blue3); }
+  .logo span { color: var(--text); }
+  .header-right { font-size: 0.65rem; color: var(--muted); display: flex; gap: 20px; align-items: center; }
+  .header-badge { background: rgba(45,156,219,0.1); color: var(--blue3); border: 1px solid rgba(45,156,219,0.2); padding: 4px 12px; border-radius: 4px; font-size: 0.62rem; letter-spacing: 0.08em; }
+
+  /* HERO */
+  .hero {
+    padding: 80px 40px 60px;
+    max-width: 1100px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
+  }
+  .hero-tag { font-size: 0.62rem; color: var(--blue3); letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+  .hero-tag::before { content: ''; width: 20px; height: 1px; background: var(--blue3); }
+  .hero-title { font-family: 'Syne', sans-serif; font-size: clamp(1.8rem, 3vw, 2.8rem); font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 16px; }
+  .hero-title span { color: var(--blue3); }
+  .hero-desc { color: var(--muted2); font-size: 0.8rem; line-height: 1.8; margin-bottom: 28px; }
+  .hero-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+  .htag { background: rgba(45,156,219,0.08); border: 1px solid rgba(45,156,219,0.2); color: var(--blue3); padding: 4px 12px; border-radius: 4px; font-size: 0.62rem; letter-spacing: 0.06em; }
+  .hero-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .hstat { background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 14px; text-align: center; }
+  .hstat-val { font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 800; color: var(--blue3); }
+  .hstat-label { font-size: 0.6rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 4px; }
+
+  /* TOPOLOGIE SVG */
+  .topo-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    position: relative;
+  }
+  .topo-label { font-size: 0.6rem; color: var(--muted); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 16px; text-align: center; }
+
+  /* SECTION */
+  .section { padding: 60px 40px; max-width: 1100px; margin: 0 auto; }
+  .section-label { font-size: 0.62rem; color: var(--blue3); letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; }
+  .section-label::before { content: ''; width: 20px; height: 1px; background: var(--blue3); }
+  .section-title { font-family: 'Syne', sans-serif; font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 800; margin-bottom: 40px; letter-spacing: -0.02em; }
+
+  /* CARDS */
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 20px; }
+  .card-title { font-size: 0.65rem; color: var(--muted2); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 14px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 16px; }
+
+  /* VLAN TABLE */
+  .vlan-table { width: 100%; border-collapse: collapse; }
+  .vlan-table th { font-size: 0.6rem; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; padding: 8px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+  .vlan-table td { font-size: 0.7rem; padding: 10px 14px; border-bottom: 1px solid rgba(31,41,55,0.5); color: var(--muted2); }
+  .vlan-table tr:last-child td { border-bottom: none; }
+  .vlan-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .vlan-name { color: var(--text); font-weight: 500; }
+  .vlan-badge { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 0.58rem; letter-spacing: 0.06em; }
+
+  /* DEVICE CARDS */
+  .device-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .device-card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 18px; transition: border-color 0.2s; }
+  .device-card:hover { border-color: var(--blue2); }
+  .device-icon { font-size: 1.8rem; margin-bottom: 12px; display: block; }
+  .device-name { font-family: 'Syne', sans-serif; font-size: 0.9rem; font-weight: 700; margin-bottom: 4px; }
+  .device-model { font-size: 0.65rem; color: var(--blue3); margin-bottom: 8px; }
+  .device-specs { font-size: 0.62rem; color: var(--muted); line-height: 1.7; }
+
+  /* IP TABLE */
+  .ip-table { width: 100%; border-collapse: collapse; }
+  .ip-table th { font-size: 0.58rem; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; padding: 8px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+  .ip-table td { font-size: 0.68rem; padding: 9px 14px; border-bottom: 1px solid rgba(31,41,55,0.5); color: var(--muted2); font-family: 'JetBrains Mono', monospace; }
+  .ip-table tr:last-child td { border-bottom: none; }
+  .ip-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .ip-addr { color: var(--green2); }
+  .ip-host { color: var(--text); }
+
+  /* CONFIG CODE */
+  .code-block { background: #0a0f1a; border: 1px solid var(--border); border-radius: 8px; padding: 20px; font-size: 0.68rem; line-height: 1.8; overflow-x: auto; }
+  .code-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .code-file { font-size: 0.62rem; color: var(--blue3); }
+  .code-copy { font-size: 0.58rem; color: var(--muted); background: var(--border); padding: 3px 10px; border-radius: 3px; cursor: pointer; }
+  .c-cmd { color: var(--blue3); }
+  .c-val { color: var(--green2); }
+  .c-comment { color: var(--muted); }
+  .c-key { color: var(--yellow); }
+  .c-str { color: var(--orange); }
+
+  /* SECURITY */
+  .security-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .sec-item { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 18px; border-left: 3px solid var(--blue2); }
+  .sec-icon { font-size: 1.3rem; margin-bottom: 10px; display: block; }
+  .sec-title { font-family: 'Syne', sans-serif; font-size: 0.85rem; font-weight: 700; margin-bottom: 6px; }
+  .sec-desc { font-size: 0.68rem; color: var(--muted); line-height: 1.6; }
+
+  /* FOOTER */
+  footer { background: var(--surface); border-top: 1px solid var(--border); padding: 28px 40px; display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 0.65rem; }
+  .footer-right { color: var(--blue3); }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  .reveal { opacity: 0; transform: translateY(24px); transition: all 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 768px) {
+    header { padding: 14px 20px; }
+    .hero { grid-template-columns: 1fr; padding: 60px 20px 40px; gap: 40px; }
+    .section { padding: 40px 20px; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 8px; padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">Cisco<span>Lab</span></div>
+  <div class="header-right">
+    <span>Infrastructure Réseau — Projet académique</span>
+    <span class="header-badge">Packet Tracer</span>
+  </div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <div>
+    <div class="hero-tag">Projet 006 — Réseau</div>
+    <h1 class="hero-title">Infrastructure <span>Réseau Cisco</span> Complète</h1>
+    <p class="hero-desc">Conception et configuration d'un réseau d'entreprise multi-sites avec VLANs, routage inter-VLAN, sécurité ACL et haute disponibilité.</p>
+    <div class="hero-tags">
+      <span class="htag">Cisco IOS</span>
+      <span class="htag">VLANs</span>
+      <span class="htag">OSPF</span>
+      <span class="htag">ACL</span>
+      <span class="htag">DHCP</span>
+      <span class="htag">NAT/PAT</span>
+      <span class="htag">STP</span>
+      <span class="htag">SSH</span>
+    </div>
+    <div class="hero-stats">
+      <div class="hstat"><div class="hstat-val">3</div><div class="hstat-label">Sites</div></div>
+      <div class="hstat"><div class="hstat-val">8</div><div class="hstat-label">VLANs</div></div>
+      <div class="hstat"><div class="hstat-val">24</div><div class="hstat-label">Équipements</div></div>
+    </div>
+  </div>
+
+  <!-- TOPOLOGIE -->
+  <div class="topo-box reveal">
+    <div class="topo-label">Topologie réseau — Vue simplifiée</div>
+    <svg viewBox="0 0 400 320" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;">
+      <!-- Internet -->
+      <rect x="155" y="10" width="90" height="30" rx="4" fill="#1f2937" stroke="#374151"/>
+      <text x="200" y="30" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#9ca3af">INTERNET</text>
+
+      <!-- Firewall -->
+      <rect x="160" y="60" width="80" height="28" rx="4" fill="#7c1d1d" stroke="#ef4444" stroke-width="1.5"/>
+      <text x="200" y="79" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#fca5a5">FIREWALL</text>
+
+      <!-- Core Router -->
+      <rect x="150" y="115" width="100" height="30" rx="4" fill="#1a3a5c" stroke="#2d9cdb" stroke-width="1.5"/>
+      <text x="200" y="128" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#56ccf2">CORE ROUTER</text>
+      <text x="200" y="140" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#6b7280">Cisco 2911</text>
+
+      <!-- SW Core -->
+      <rect x="150" y="170" width="100" height="28" rx="4" fill="#1a3a5c" stroke="#2d9cdb"/>
+      <text x="200" y="188" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#56ccf2">SW CORE</text>
+
+      <!-- SW Access -->
+      <rect x="30" y="230" width="90" height="26" rx="4" fill="#1f2937" stroke="#374151"/>
+      <text x="75" y="247" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#9ca3af">SW-ACCESS-1</text>
+
+      <rect x="155" y="230" width="90" height="26" rx="4" fill="#1f2937" stroke="#374151"/>
+      <text x="200" y="247" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#9ca3af">SW-ACCESS-2</text>
+
+      <rect x="280" y="230" width="90" height="26" rx="4" fill="#1f2937" stroke="#374151"/>
+      <text x="325" y="247" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#9ca3af">SW-ACCESS-3</text>
+
+      <!-- PCs -->
+      <rect x="20" y="282" width="30" height="20" rx="3" fill="#374151"/>
+      <text x="35" y="296" text-anchor="middle" font-family="JetBrains Mono" font-size="7" fill="#6b7280">PC</text>
+      <rect x="58" y="282" width="30" height="20" rx="3" fill="#374151"/>
+      <text x="73" y="296" text-anchor="middle" font-family="JetBrains Mono" font-size="7" fill="#6b7280">PC</text>
+
+      <rect x="145" y="282" width="30" height="20" rx="3" fill="#374151"/>
+      <text x="160" y="296" text-anchor="middle" font-family="JetBrains Mono" font-size="7" fill="#6b7280">PC</text>
+      <rect x="183" y="282" width="30" height="20" rx="3" fill="#374151"/>
+      <text x="198" y="296" text-anchor="middle" font-family="JetBrains Mono" font-size="7" fill="#6b7280">SRV</text>
+      <rect x="220" y="282" width="30" height="20" rx="3" fill="#374151"/>
+      <text x="235" y="296" text-anchor="middle" font-family="JetBrains Mono" font-size="7" fill="#6b7280">PC</text>
+
+      <rect x="280" y="282" width="30" height="20" rx="3" fill="#374151"/>
+      <text x="295" y="296" text-anchor="middle" font-family="JetBrains Mono" font-size="7" fill="#6b7280">PC</text>
+      <rect x="318" y="282" width="30" height="20" rx="3" fill="#374151"/>
+      <text x="333" y="296" text-anchor="middle" font-family="JetBrains Mono" font-size="7" fill="#6b7280">PC</text>
+      <rect x="356" y="282" width="30" height="20" rx="3" fill="#374151"/>
+      <text x="371" y="296" text-anchor="middle" font-family="JetBrains Mono" font-size="7" fill="#6b7280">IP</text>
+
+      <!-- LINES -->
+      <line x1="200" y1="40" x2="200" y2="60" stroke="#374151" stroke-width="1.5"/>
+      <line x1="200" y1="88" x2="200" y2="115" stroke="#ef4444" stroke-width="1.5"/>
+      <line x1="200" y1="145" x2="200" y2="170" stroke="#2d9cdb" stroke-width="2"/>
+      <line x1="200" y1="198" x2="75" y2="230" stroke="#374151" stroke-width="1.5"/>
+      <line x1="200" y1="198" x2="200" y2="230" stroke="#374151" stroke-width="1.5"/>
+      <line x1="200" y1="198" x2="325" y2="230" stroke="#374151" stroke-width="1.5"/>
+      <line x1="75" y1="256" x2="35" y2="282" stroke="#374151"/>
+      <line x1="75" y1="256" x2="73" y2="282" stroke="#374151"/>
+      <line x1="200" y1="256" x2="160" y2="282" stroke="#374151"/>
+      <line x1="200" y1="256" x2="198" y2="282" stroke="#374151"/>
+      <line x1="200" y1="256" x2="235" y2="282" stroke="#374151"/>
+      <line x1="325" y1="256" x2="295" y2="282" stroke="#374151"/>
+      <line x1="325" y1="256" x2="333" y2="282" stroke="#374151"/>
+      <line x1="325" y1="256" x2="371" y2="282" stroke="#374151"/>
+
+      <!-- VLAN Labels -->
+      <text x="40" y="222" font-family="JetBrains Mono" font-size="7" fill="#f2c94c">VLAN 10</text>
+      <text x="166" y="222" font-family="JetBrains Mono" font-size="7" fill="#2ecc71">VLAN 20</text>
+      <text x="291" y="222" font-family="JetBrains Mono" font-size="7" fill="#eb5757">VLAN 30</text>
+    </svg>
+  </div>
+</div>
+
+<!-- EQUIPEMENTS -->
+<div class="section">
+  <div class="section-label reveal">01 — Équipements</div>
+  <h2 class="section-title reveal">Matériel utilisé</h2>
+  <div class="device-grid">
+    <div class="device-card reveal">
+      <span class="device-icon">🔀</span>
+      <div class="device-name">Core Router</div>
+      <div class="device-model">Cisco 2911</div>
+      <div class="device-specs">Routage inter-VLAN<br>NAT/PAT vers Internet<br>OSPF Area 0<br>3 interfaces GigabitEthernet</div>
+    </div>
+    <div class="device-card reveal">
+      <span class="device-icon">🔥</span>
+      <div class="device-name">Firewall ASA</div>
+      <div class="device-model">Cisco ASA 5505</div>
+      <div class="device-specs">Filtrage ACL entrant/sortant<br>DMZ configurée<br>Inspection stateful<br>VPN site-to-site</div>
+    </div>
+    <div class="device-card reveal">
+      <span class="device-icon">📡</span>
+      <div class="device-name">Switch Core</div>
+      <div class="device-model">Cisco Catalyst 3560</div>
+      <div class="device-specs">Layer 3 — Routage VLAN<br>STP Root Bridge<br>Trunk vers accès<br>EtherChannel</div>
+    </div>
+    <div class="device-card reveal">
+      <span class="device-icon">🔌</span>
+      <div class="device-name">Switch Accès x3</div>
+      <div class="device-model">Cisco Catalyst 2960</div>
+      <div class="device-specs">Ports access VLAN<br>Port security activé<br>STP PortFast<br>DHCP Snooping</div>
+    </div>
+    <div class="device-card reveal">
+      <span class="device-icon">🖥️</span>
+      <div class="device-name">Serveur DHCP/DNS</div>
+      <div class="device-model">Windows Server 2019</div>
+      <div class="device-specs">DHCP par VLAN<br>DNS interne<br>Active Directory<br>IP : 192.168.20.10</div>
+    </div>
+    <div class="device-card reveal">
+      <span class="device-icon">📶</span>
+      <div class="device-name">Point d'Accès WiFi</div>
+      <div class="device-model">Cisco AP 1142</div>
+      <div class="device-specs">SSID entreprise<br>WPA2-Enterprise<br>VLAN 40 — Invités<br>Contrôleur WLC</div>
+    </div>
+  </div>
+</div>
+
+<!-- VLANS -->
+<div class="section" style="padding-top:0;">
+  <div class="section-label reveal">02 — VLANs</div>
+  <h2 class="section-title reveal">Plan d'adressage & VLANs</h2>
+  <div class="grid-2">
+    <div class="card reveal">
+      <div class="card-title">Configuration des VLANs</div>
+      <table class="vlan-table">
+        <thead>
+          <tr><th>VLAN ID</th><th>Nom</th><th>Réseau</th><th>Utilisation</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="vlan-badge" style="background:rgba(45,156,219,0.1);color:#56ccf2;">VLAN 1</span></td><td class="vlan-name">Management</td><td style="color:#2ecc71;">10.0.0.0/24</td><td>Administration</td></tr>
+          <tr><td><span class="vlan-badge" style="background:rgba(242,196,76,0.1);color:#f2c94c;">VLAN 10</span></td><td class="vlan-name">Direction</td><td style="color:#2ecc71;">192.168.10.0/24</td><td>PDG, DRH, Finance</td></tr>
+          <tr><td><span class="vlan-badge" style="background:rgba(46,204,113,0.1);color:#2ecc71;">VLAN 20</span></td><td class="vlan-name">Informatique</td><td style="color:#2ecc71;">192.168.20.0/24</td><td>Serveurs, IT</td></tr>
+          <tr><td><span class="vlan-badge" style="background:rgba(235,87,87,0.1);color:#eb5757;">VLAN 30</span></td><td class="vlan-name">Commercial</td><td style="color:#2ecc71;">192.168.30.0/24</td><td>Ventes, Marketing</td></tr>
+          <tr><td><span class="vlan-badge" style="background:rgba(242,153,74,0.1);color:#f2994a;">VLAN 40</span></td><td class="vlan-name">Invités WiFi</td><td style="color:#2ecc71;">192.168.40.0/24</td><td>Visiteurs</td></tr>
+          <tr><td><span class="vlan-badge" style="background:rgba(139,92,246,0.1);color:#8b5cf6;">VLAN 50</span></td><td class="vlan-name">VoIP</td><td style="color:#2ecc71;">192.168.50.0/24</td><td>Téléphonie IP</td></tr>
+          <tr><td><span class="vlan-badge" style="background:rgba(45,156,219,0.1);color:#56ccf2;">VLAN 99</span></td><td class="vlan-name">Native/Trunk</td><td style="color:#2ecc71;">172.16.0.0/30</td><td>Liens trunk</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card reveal">
+      <div class="card-title">Plan d'adressage IP</div>
+      <table class="ip-table">
+        <thead>
+          <tr><th>Équipement</th><th>Interface</th><th>Adresse IP</th><th>Masque</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="ip-host">Core Router</td><td>Gi0/0</td><td class="ip-addr">192.168.20.1</td><td>/24</td></tr>
+          <tr><td class="ip-host">Core Router</td><td>Gi0/1</td><td class="ip-addr">10.0.0.1</td><td>/24</td></tr>
+          <tr><td class="ip-host">SW Core</td><td>VLAN 1</td><td class="ip-addr">10.0.0.2</td><td>/24</td></tr>
+          <tr><td class="ip-host">Serveur DNS</td><td>Eth0</td><td class="ip-addr">192.168.20.10</td><td>/24</td></tr>
+          <tr><td class="ip-host">Serveur Web</td><td>Eth0</td><td class="ip-addr">192.168.20.20</td><td>/24</td></tr>
+          <tr><td class="ip-host">Firewall</td><td>inside</td><td class="ip-addr">10.0.0.254</td><td>/24</td></tr>
+          <tr><td class="ip-host">Firewall</td><td>outside</td><td class="ip-addr">203.0.113.1</td><td>/30</td></tr>
+          <tr><td class="ip-host">AP WiFi</td><td>VLAN 40</td><td class="ip-addr">192.168.40.1</td><td>/24</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIGURATION -->
+<div class="section" style="padding-top:0;">
+  <div class="section-label reveal">03 — Configuration</div>
+  <h2 class="section-title reveal">Extraits de configuration IOS</h2>
+  <div class="grid-2">
+    <div class="card reveal">
+      <div class="code-header">
+        <div class="code-file">📄 SW-CORE — VLANs & Trunk</div>
+        <div class="code-copy">Cisco IOS</div>
+      </div>
+      <div class="code-block">
+<span class="c-comment">! Création des VLANs</span>
+<span class="c-cmd">SW-CORE#</span> <span class="c-key">vlan</span> <span class="c-val">10</span>
+<span class="c-cmd">SW-CORE(config-vlan)#</span> <span class="c-key">name</span> <span class="c-str">DIRECTION</span>
+<span class="c-cmd">SW-CORE(config-vlan)#</span> <span class="c-key">vlan</span> <span class="c-val">20</span>
+<span class="c-cmd">SW-CORE(config-vlan)#</span> <span class="c-key">name</span> <span class="c-str">INFORMATIQUE</span>
+<br>
+<span class="c-comment">! Configuration trunk vers accès</span>
+<span class="c-cmd">SW-CORE(config)#</span> <span class="c-key">int</span> <span class="c-val">Gi0/1</span>
+<span class="c-cmd">SW-CORE(config-if)#</span> <span class="c-key">switchport mode</span> <span class="c-str">trunk</span>
+<span class="c-cmd">SW-CORE(config-if)#</span> <span class="c-key">switchport trunk allowed vlan</span> <span class="c-val">10,20,30,40,50</span>
+<br>
+<span class="c-comment">! Interface VLAN (SVI)</span>
+<span class="c-cmd">SW-CORE(config)#</span> <span class="c-key">int</span> <span class="c-val">vlan 20</span>
+<span class="c-cmd">SW-CORE(config-if)#</span> <span class="c-key">ip address</span> <span class="c-val">192.168.20.1</span> <span class="c-str">255.255.255.0</span>
+<span class="c-cmd">SW-CORE(config-if)#</span> <span class="c-key">no shutdown</span>
+      </div>
+    </div>
+    <div class="card reveal">
+      <div class="code-header">
+        <div class="code-file">📄 ROUTER — DHCP & NAT</div>
+        <div class="code-copy">Cisco IOS</div>
+      </div>
+      <div class="code-block">
+<span class="c-comment">! Pool DHCP VLAN 10</span>
+<span class="c-cmd">Router(config)#</span> <span class="c-key">ip dhcp pool</span> <span class="c-str">VLAN10-DIRECTION</span>
+<span class="c-cmd">Router(dhcp-config)#</span> <span class="c-key">network</span> <span class="c-val">192.168.10.0 255.255.255.0</span>
+<span class="c-cmd">Router(dhcp-config)#</span> <span class="c-key">default-router</span> <span class="c-val">192.168.10.1</span>
+<span class="c-cmd">Router(dhcp-config)#</span> <span class="c-key">dns-server</span> <span class="c-val">192.168.20.10</span>
+<br>
+<span class="c-comment">! NAT overload (PAT)</span>
+<span class="c-cmd">Router(config)#</span> <span class="c-key">ip nat inside source list</span> <span class="c-val">1</span> <span class="c-key">int</span> <span class="c-str">Gi0/0</span> <span class="c-key">overload</span>
+<span class="c-cmd">Router(config)#</span> <span class="c-key">access-list</span> <span class="c-val">1</span> <span class="c-key">permit</span> <span class="c-str">192.168.0.0 0.0.255.255</span>
+<br>
+<span class="c-comment">! OSPF</span>
+<span class="c-cmd">Router(config)#</span> <span class="c-key">router ospf</span> <span class="c-val">1</span>
+<span class="c-cmd">Router(config-router)#</span> <span class="c-key">network</span> <span class="c-val">192.168.0.0 0.0.255.255</span> <span class="c-key">area</span> <span class="c-val">0</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SECURITE -->
+<div class="section" style="padding-top:0;">
+  <div class="section-label reveal">04 — Sécurité</div>
+  <h2 class="section-title reveal">Mesures de sécurité implémentées</h2>
+  <div class="security-grid">
+    <div class="sec-item reveal">
+      <span class="sec-icon">🔥</span>
+      <div class="sec-title">ACL Pare-feu</div>
+      <div class="sec-desc">Listes de contrôle d'accès bloquant tout trafic non autorisé entre VLANs sensibles.</div>
+    </div>
+    <div class="sec-item reveal">
+      <span class="sec-icon">🔒</span>
+      <div class="sec-title">Port Security</div>
+      <div class="sec-desc">Limitation à 2 adresses MAC par port access. Violation en mode shutdown automatique.</div>
+    </div>
+    <div class="sec-item reveal">
+      <span class="sec-icon">🛡️</span>
+      <div class="sec-title">DHCP Snooping</div>
+      <div class="sec-desc">Protection contre les serveurs DHCP non autorisés. Seuls les ports trusted autorisés.</div>
+    </div>
+    <div class="sec-item reveal">
+      <span class="sec-icon">🔑</span>
+      <div class="sec-title">SSH v2</div>
+      <div class="sec-desc">Accès administration sécurisé via SSH version 2 uniquement. Telnet désactivé.</div>
+    </div>
+    <div class="sec-item reveal">
+      <span class="sec-icon">📡</span>
+      <div class="sec-title">WPA2-Enterprise</div>
+      <div class="sec-desc">Authentification WiFi via serveur RADIUS. Certificats pour chaque utilisateur.</div>
+    </div>
+    <div class="sec-item reveal">
+      <span class="sec-icon">📋</span>
+      <div class="sec-title">Syslog centralisé</div>
+      <div class="sec-desc">Tous les logs réseau centralisés sur serveur Syslog pour audit et détection d'intrusion.</div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div>© 2026 — Infrastructure Réseau Cisco — TOGBE Enock E.</div>
+  <div class="footer-right">enocktogbe7@gmail.com · +229 01 55 66 15 47</div>
+</footer>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) setTimeout(() => e.target.classList.add('visible'), i * 80);
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
